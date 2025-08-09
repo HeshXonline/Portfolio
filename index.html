@@ -246,22 +246,85 @@
   </section>
 
   <!-- ====== Contact ====== -->
-  <section id="contact">
-    <div class="container">
-      <h2 class="section-title" data-aos="fade-up">Get in Touch</h2>
-      <div class="panel" data-aos="fade-up">
-        <form id="contactForm" action="https://formspree.io/f/yourFormID" method="POST">
-          <div class="form-row">
-            <input name="name" placeholder="Your name" required />
-            <input name="email" type="email" placeholder="Your email" required />
-          </div>
-          <textarea name="message" placeholder="Your message" required></textarea>
-          <button class="btn primary" type="submit">Send Message</button>
-        </form>
-        <p style="margin-top:12px; color:var(--muted)">Prefer email? <a href="mailto:you@example.com">you@example.com</a></p>
-      </div>
+<section id="contact">
+<section id="contact">
+  <div class="container">
+    <h2 class="section-title" data-aos="fade-up">Get in Touch</h2>
+    <div class="panel" data-aos="fade-up">
+      <!-- STATUS MESSAGES -->
+      <div id="formStatus" style="display:none; margin-bottom:10px;"></div>
+
+      <form id="contactForm" action="https://formspree.io/f/xeozveaz" method="POST" autocomplete="on" novalidate>
+        <!-- Formspree will use these fields -->
+        <div class="form-row">
+          <input name="name" placeholder="Your name" autocomplete="name" required />
+          <input name="_replyto" type="email" placeholder="Your email" autocomplete="email" required />
+        </div>
+
+        <textarea name="message" placeholder="Your message" required></textarea>
+
+        <!-- Optional: extra info -->
+        <input type="hidden" name="_subject" value="New message from portfolio site" />
+        <!-- Optional: redirect after success (if not using JS) -->
+        <!-- <input type="hidden" name="_next" value="https://your-site/thanks.html" /> -->
+
+        <!-- Optional honeypot for spam -->
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+
+        <button class="btn primary" type="submit">Send Message</button>
+      </form>
+
+      <p style="margin-top:12px; color:var(--muted)">
+        Prefer email? <a href="mailto:you@example.com">you@example.com</a>
+      </p>
     </div>
-  </section>
+  </div>
+</section>
+
+<script>
+  // AJAX submit for nicer UX (no page reload)
+  (function () {
+    const form = document.getElementById('contactForm');
+    const status = document.getElementById('formStatus');
+
+    function showStatus(text, ok = true) {
+      status.style.display = 'block';
+      status.textContent = text;
+      status.style.color = ok ? '#2ecc71' : '#ff5d5d';
+    }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      // Basic client-side validation
+      if (!form.checkValidity()) {
+        showStatus('Please fill all required fields correctly.', false);
+        return;
+      }
+
+      showStatus('Sending…');
+
+      try {
+        const data = new FormData(form);
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: data
+        });
+
+        if (res.ok) {
+          form.reset();
+          showStatus('Thanks! Your message has been sent.');
+        } else {
+          const err = await res.json().catch(() => ({}));
+          showStatus(err?.message || 'Sorry, something went wrong. Please try again.', false);
+        }
+      } catch (err) {
+        showStatus('Network error. Check your connection and try again.', false);
+      }
+    });
+  })();
+</script>
 
   <footer>
     <div class="container">© <span id="year"></span> Heshan. All rights reserved. • <a href="https://github.com/HeshXonline" target="_blank">GitHub</a> • <a href="https://www.linkedin.com/in/Tharindu Heshan/" target="_blank">LinkedIn</a></div>
